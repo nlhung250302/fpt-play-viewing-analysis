@@ -46,7 +46,7 @@ TV chiếm 73,9% giờ xem (40.179 giờ), VOD chiếm 26,1% (14.155 giờ).
 4.2. Giờ vàng là 19h–22h
 Lúc 21h có 3.668 giờ xem TV, trong khi 4h sáng chỉ 444 giờ (gấp khoảng 8 lần).
 VOD cũng đạt đỉnh ở khung giờ này.
-![Heatmap giờ xem TV](main/heatmap_tv.png)
+![Heatmap giờ xem TV](heatmap_tv.png)
 > Tuần 08/02/2016 là Tết Nguyên Đán, nên so sánh giữa các thứ trong tuần dễ bị nhiễu. Mình không đưa ra kết luận về “thứ nào xem nhiều nhất”.
 
 4.3. Gần một nửa lượt xem TV là “lướt kênh”
