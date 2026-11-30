@@ -39,6 +39,7 @@ VOD chỉ giữ lượt có `RealTimePlaying` > 0	Lượt không có thời gian
 Sau khi làm sạch: 232.193 lượt xem TV, 40.910 lượt xem VOD, 1.690 hộp.
 
 4. Phát hiện chính
+
 4.1. TV vẫn là chủ đạo, nhưng VOD đã phổ biến
 TV chiếm 73,9% giờ xem (40.179 giờ), VOD chiếm 26,1% (14.155 giờ).
 1.140 trên 1.690 hộp (khoảng 67%) từng xem VOD.
