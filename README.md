@@ -3,7 +3,7 @@
 Phân tích hành vi xem của khách hàng FPT Play Box
 > Phân tích hơn 900.000 dòng log của 1.690 hộp FPT Play Box (TV trực tiếp và VOD) để hiểu khách hàng xem gì, xem khi nào, và đề xuất hành động cụ thể cho đội nội dung và chăm sóc khách hàng.
 Công cụ: Python (pandas, matplotlib), Excel
-dashboard.png
+![Dashboard](dashboard.png)
 
 ---
 1. Bài toán kinh doanh
