@@ -1,8 +1,18 @@
+"""02_analysis.py - làm sạch dữ liệu và tính các chỉ số.
+Chạy: python 02_analysis.py <thư_mục_dữ_liệu>   (sau khi đã chạy 01_parse_logs.py)
+"""
+import glob, os, sys
 import pandas as pd, numpy as np
 pd.set_option('display.width',200)
-raw=pd.read_pickle('all.pkl')
+DATA=sys.argv[1]
+os.makedirs('out',exist_ok=True)
+raw=pd.concat([pd.read_pickle(f) for f in sorted(glob.glob('parts/*.pkl'))],ignore_index=True)
+raw['BoxTime']=pd.to_datetime(raw.BoxTime,format='%Y:%m:%d:%H:%M:%S:%f',errors='coerce')
+raw['Mac']=raw.Mac.str.upper()
 n0=len(raw)
-df=raw.drop_duplicates(); n1=len(df)
+# Bỏ dòng trùng. Quan trọng: KHÔNG tính cột 'src' (tên file nguồn), vì cùng một dòng log
+# có thể xuất hiện ở nhiều file khác nhau và đó vẫn là trùng lặp.
+df=raw.drop_duplicates(subset=[c for c in raw.columns if c!='src']); n1=len(df)
 START,END=pd.Timestamp('2016-02-03'),pd.Timestamp('2016-03-14')
 df=df[(df.BoxTime>=START)&(df.BoxTime<END)].copy(); n2=len(df)
 for c in ['Duration','RealTimePlaying','ElapsedTimePlaying']: df[c]=pd.to_numeric(df[c],errors='coerce')
@@ -72,15 +82,23 @@ box['active_days']=df.groupby('Mac').date.nunique()
 box=box.reindex(df.Mac.unique()).fillna({'tv_h':0,'vod_h':0,'tv_views':0}); box['active_days']=df.groupby('Mac').date.nunique()
 box['total_h']=box.tv_h+box.vod_h
 box['h_per_active_day']=box.total_h/box.active_days
-u=pd.read_csv('/mnt/user-data/uploads/user_info.txt',sep='\t'); u.columns=['MAC','tenure_days']; u['Mac']=u.MAC.str.replace('FBOX','',regex=False)
+u=pd.read_csv(os.path.join(DATA,'user_info.txt'),sep='\t'); u.columns=['MAC','tenure_days']
+u['Mac']=u.MAC.str.upper().str.replace('FBOX','',n=1,regex=False)
+# Một số hộp xuất hiện nhiều lần trong user_info với số ngày khác nhau -> giữ số ngày lớn nhất,
+# nếu không phép nối (merge) sẽ nhân đôi các hộp đó.
+u=u.groupby('Mac',as_index=False).tenure_days.max()
 box=box.reset_index().rename(columns={'index':'Mac'}).merge(u[['Mac','tenure_days']],on='Mac',how='left')
 print('tenure matched',box.tenure_days.notna().mean())
 box['tenure_band']=pd.cut(box.tenure_days,[-1,90,180,365,1e5],labels=['<3 tháng','3-6 tháng','6-12 tháng','>12 tháng'])
 tb=box.groupby('tenure_band',observed=True).agg(boxes=('Mac','size'),active_days=('active_days','mean'),total_h=('total_h','mean'),vod_h=('vod_h','mean'),zap=('zap','mean'))
 print(tb.round(2)); print(box[['tenure_days','total_h','active_days','vod_h']].corr(method='spearman').round(2))
 # segments
-q=box.total_h
-box['segment']=pd.cut(q,[-1,0,box.total_h[box.total_h>0].quantile(.5),box.total_h[box.total_h>0].quantile(.9),1e9],labels=['Không xem','Nhẹ (50% dưới)','Trung bình (50-90%)','Nặng (top 10%)'])
+watch=box[box.total_h>0].sort_values('total_h',ascending=False)
+n=len(watch); k=-(-n//10)   # top 10% (làm tròn lên), giống NTILE(10) trong SQL
+rank=pd.Series(range(n),index=watch.index)
+box['segment']='Không xem'
+box.loc[watch.index,'segment']=np.where(rank<k,'Nặng (top 10%)',np.where(rank>=n/2,'Nhẹ (50% dưới)','Trung bình (50-90%)'))
+box['segment']=pd.Categorical(box.segment,['Không xem','Nhẹ (50% dưới)','Trung bình (50-90%)','Nặng (top 10%)'])
 sg=box.groupby('segment',observed=True).agg(boxes=('Mac','size'),hours=('total_h','sum'),vod_share=('vod_h','sum'))
 sg['hours_share%']=sg.hours/sg.hours.sum()*100; print(sg.round(1))
 box['vod_ratio']=box.vod_h/box.total_h.replace(0,np.nan)

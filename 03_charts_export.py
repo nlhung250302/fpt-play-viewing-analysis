@@ -1,4 +1,7 @@
-import pickle, pandas as pd, numpy as np, matplotlib
+"""03_charts_export.py - vẽ biểu đồ và xuất file Excel (sau khi chạy 02_analysis.py).
+Chạy: python 03_charts_export.py     (kết quả nằm trong thư mục out/)
+"""
+import hashlib, pickle, pandas as pd, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 plt.rcParams.update({'font.family':'DejaVu Sans','axes.spines.top':False,'axes.spines.right':False,'font.size':10})
 R=pickle.load(open('out/res.pkl','rb')); box=pd.read_pickle('out/box.pkl'); ch=pd.read_pickle('out/ch.pkl'); vd=pd.read_pickle('out/vd.pkl')
@@ -37,7 +40,10 @@ hr=R['hour_t'].reset_index().rename(columns={'hour':'Giờ','TV':'Giờ xem TV',
 ad=pd.DataFrame({'Tính năng':list(R['ad']),'% hộp từng dùng':[round(v,1) for v in R['ad'].values()]})
 tb=R['tb'].reset_index(); sg=R['sg'].reset_index()
 ty=box.groupby('type').agg(so_hop=('Mac','size'),gio_xem_TB=('total_h','mean'),ngay_hoat_dong_TB=('active_days','mean')).reset_index()
-box_out=box.drop(columns=['MAC'],errors='ignore')
+# Quyền riêng tư: thay mã MAC (mã thiết bị của khách) bằng box_id băm một chiều, giống file SQLite.
+box_out=box.drop(columns=['MAC'],errors='ignore').copy()
+box_out['Mac']=box_out.Mac.map(lambda m: hashlib.sha1(m.encode()).hexdigest()[:10])
+box_out=box_out.rename(columns={'Mac':'box_id'})
 with pd.ExcelWriter('out/FPT_Play_Analysis_Summary.xlsx',engine='openpyxl') as w:
     for n,d in [('KPI',k),('Theo_gio',hr),('Kenh_TV',ch_t),('Phim_VOD_top100',vt),('VOD_theo_nuoc',vc),('Tinh_nang',ad),('Thoi_gian_gan_bo',tb),('Phan_khuc_hop',sg),('Kieu_khach',ty),('Bang_theo_hop',box_out)]:
         d.round(2).to_excel(w,sheet_name=n,index=False)
