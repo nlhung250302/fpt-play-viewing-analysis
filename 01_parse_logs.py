@@ -1,6 +1,3 @@
-"""01_parse_logs.py - đọc log thô (mỗi dòng là một Python dict) và lưu các cột cần dùng.
-Chạy: python 01_parse_logs.py <thư_mục_dữ_liệu>   (thư mục có logt*.txt và user_info.txt)
-"""
 import ast, glob, os, sys, pandas as pd
 keep=['Event','AppName','AppId','ItemId','ItemName','Mac','CustomerID','Contract','BoxTime','Duration','RealTimePlaying','ElapsedTimePlaying','Screen','LogId','Session','PublishCountry','Directors','Folder','SubMenuId','ChapterID','Key','isLandingPage','ip_wan']
 os.makedirs('parts',exist_ok=True)
