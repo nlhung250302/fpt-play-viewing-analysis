@@ -6,10 +6,6 @@ Cách chạy:
     python 04_build_sqlite.py <thư_mục_chứa_logt*.txt_và_user_info.txt> <đường_dẫn_file_db>
 Ví dụ:
     python 04_build_sqlite.py data/ data/fpt_play.db
-
-Quyền riêng tư: mã MAC (mã thiết bị của khách) được băm thành box_id 10 ký tự
-trước khi lưu, nên file .db không chứa MAC gốc. Dù vậy, KHÔNG đưa file .db lên
-GitHub (nặng, và là dữ liệu của công ty): hãy thêm *.db vào .gitignore.
 """
 import ast
 import glob
